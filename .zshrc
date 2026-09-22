@@ -1,9 +1,18 @@
 #======
 # P10K
 #======
+# direnv's own "loading .envrc" / "export ..." lines are what triggers p10k's
+# "console output detected" warning. Loading env vars here, before instant
+# prompt's capture window opens, gets that one-time print out of the way
+# harmlessly; the hook (registered after the block below) then finds nothing
+# changed on the first precmd, so it stays silent on later shells too.
+(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv export zsh)"
+
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
+
+(( ${+commands[direnv]} )) && emulate zsh -c "$(direnv hook zsh)"
 
 # POWERLEVEL9K_CONFIG_FILE must be set before the config is sourced, so that
 # `p10k configure` rewrites this file rather than recreating ~/.p10k.zsh.
