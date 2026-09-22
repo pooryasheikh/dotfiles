@@ -100,7 +100,11 @@ local function toggle_caffeinate()
   if caffeinated then
     sbar.exec("pkill -f '" .. CAFFEINATE_PATTERN .. "'")
   else
-    sbar.exec("caffeinate -i -d")
+    -- sbar.exec sets a 60s alarm() before exec'ing a no-callback command;
+    -- alarm() survives exec, so a plain "caffeinate -i -d" would inherit it
+    -- and get SIGALRM-killed ~60s in. The trailing "&" makes sh fork a fresh
+    -- child for caffeinate, which starts with no pending alarm.
+    sbar.exec("caffeinate -i -d & disown")
   end
   caffeinated = not caffeinated
   update_battery()
