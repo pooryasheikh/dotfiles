@@ -24,6 +24,7 @@
 
 # --- shell ------------------------------------------------------------------
 !/.zshrc
+!/.zshenv
 !/.zprofile
 !/.hushlogin
 
@@ -51,11 +52,14 @@
 !/.config/zsh/
 
 # --- selective: only the portable parts of these tools ----------------------
-# k9s: keybindings/plugins/skins are portable; config.yaml and clusters/
-# hold this machine's contexts and must stay local.
+# k9s: keybindings/plugins/skins/config.yaml are portable; clusters/ holds
+# this machine's contexts and must stay local. (config.yaml stopped carrying
+# context/cluster data as of k9s 0.51.0 -- that moved to clusters/ -- so it's
+# safe to track now, unlike when this rule was first written.)
 !/.config/k9s/
 /.config/k9s/*
 !/.config/k9s/aliases.yaml
+!/.config/k9s/config.yaml
 !/.config/k9s/hotKeys.yaml
 !/.config/k9s/plugins.yaml
 !/.config/k9s/skins/

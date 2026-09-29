@@ -58,7 +58,7 @@ plugins:
     - -c
     - "flux --context $CONTEXT reconcile kustomization -n $NAMESPACE $NAME |& less"
   trace:
-    shortCut: Shift-A
+    shortCut: Shift-Z
     confirm: false
     description: Flux trace
     scopes:
