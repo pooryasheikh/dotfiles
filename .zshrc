@@ -42,13 +42,14 @@ export LANG=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
 
 plugins=(
-    git
-    docker
-    # zsh-vi-mode
-    # kubectl   -- dropped: its aliases (k/kgp/kgs) are unused and it sources
-    #              completions eagerly, defeating the lazyload below.
-    # Kube-ps1  -- dropped: p10k already renders the kubecontext segment.
-    zsh-lazyload
+  git
+  docker
+  # zsh-vi-mode
+  # kubectl   -- dropped: its aliases (k/kgp/kgs) are unused and it sources
+  #              completions eagerly, defeating the lazyload below.
+  # Kube-ps1  -- dropped: p10k already renders the kubecontext segment.
+  zsh-lazyload
+  direnv
 )
 
 # oh-my-zsh refuses to load completions from group-writable directories and
@@ -86,7 +87,7 @@ fi
 #=====================
 # zsh-autosuggestions
 #=====================
-[ -f "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && \
+[ -f "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ] &&
   source "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
 function zvm_after_lazy_keybindings() {
@@ -98,7 +99,7 @@ function zvm_after_lazy_keybindings() {
 # zsh-syntax-highlighting
 #=========================
 # Must be sourced last of the zsh plugins.
-[[ -e "$BREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] && \
+[[ -e "$BREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]] &&
   source "$BREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 #==================
@@ -143,7 +144,7 @@ path=($^path(N-/))
 export PATH
 
 if [ -f "$HOME/.config/sops/age/keys.txt" ]; then
-    export SOPS_AGE_RECIPIENTS=$(sed -n -E 's/^# public key: (.*)/\1/p' "$HOME/.config/sops/age/keys.txt")
+  export SOPS_AGE_RECIPIENTS=$(sed -n -E 's/^# public key: (.*)/\1/p' "$HOME/.config/sops/age/keys.txt")
 fi
 
 #=====
@@ -154,7 +155,8 @@ export K9S_CONFIG_DIR="$HOME/.config/k9s/"
 #============
 # Claude Code
 #============
-export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+# CLAUDE_CONFIG_DIR is exported from ~/.zshenv so that non-interactive and
+# GUI-launched shells see it too (see the comment there).
 
 #=====================
 # Lazy-loaded completions
@@ -162,12 +164,22 @@ export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
 # Guarded: if the zsh-lazyload plugin failed to install, degrade to no
 # completions instead of throwing "command not found: lazyload" on every
 # shell start. Run `yadm bootstrap` to repair the plugin.
-if (( $+functions[lazyload] )); then
+#
+# Also interactive-only: non-interactive shells (e.g. Claude Code's Bash
+# tool, which replays a snapshot of function *definitions* rather than
+# running a real compinit) never get _comps initialized, so the first
+# `compdef` call inside a lazyloaded `source <(... completion zsh)` blows up
+# with "compdef:153: _comps: assignment to invalid subscript range" and, via
+# the `&&` chain in the placeholder function, silently swallows the real
+# command. Skipping registration there just means those shells call the real
+# binary directly (no completions needed anyway); interactive terminals are
+# unaffected.
+if [[ -o interactive ]] && (($+functions[lazyload])); then
   lazyload kubectl -- 'source <(kubectl completion zsh)'
-  lazyload helm    -- 'source <(helm completion zsh)'
-  lazyload ut      -- 'source <(ut completions zsh)'
-  lazyload yc      -- 'source '"$BREW_PREFIX"'/Caskroom/yandex-cloud-cli/*/yandex-cloud-cli/completion.zsh.inc'
-else
+  lazyload helm -- 'source <(helm completion zsh)'
+  lazyload ut -- 'source <(ut completions zsh)'
+  lazyload yc -- 'source '"$BREW_PREFIX"'/Caskroom/yandex-cloud-cli/*/yandex-cloud-cli/completion.zsh.inc'
+elif [[ -o interactive ]]; then
   print -u2 "zshrc: zsh-lazyload missing, tool completions disabled (run: yadm bootstrap)"
 fi
 
