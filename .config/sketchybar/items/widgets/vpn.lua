@@ -119,7 +119,72 @@ local ping_item = sbar.add("item", {
   },
 })
 
+local function hide_details()
+  vpn_bracket:set({ popup = { drawing = false } })
+end
+
+local SELECT_FILE = os.getenv("HOME") .. "/.cache/sketchybar_vpn_iface"
+local MAX_TUNNELS = 5
+local tunnel_names = {}
+local tunnel_header = sbar.add("item", "widgets.vpn.tunnel.header", {
+  position = "popup." .. vpn_bracket.name,
+  drawing = false,
+  width = popup_width,
+  align = "center",
+  icon = { drawing = false },
+  label = {
+    string = "TUNNELS",
+    color = colors.grey,
+    font = { size = 10, style = settings.font.style_map["Bold"] },
+  },
+  background = { height = 2, color = colors.grey, y_offset = 14 },
+})
+local tunnel_items = {}
+for i = 1, MAX_TUNNELS do
+  tunnel_items[i] = sbar.add("item", "widgets.vpn.tunnel." .. i, {
+    position = "popup." .. vpn_bracket.name,
+    drawing = false,
+    width = popup_width,
+    icon = { align = "left", string = "", width = popup_width / 2 },
+    label = { string = "", width = popup_width / 2, align = "right", color = colors.grey },
+    background = { height = 24, corner_radius = 6, color = colors.transparent },
+  })
+  tunnel_items[i]:subscribe("mouse.clicked", function()
+    local name = tunnel_names[i]
+    if not name then return end
+    sbar.exec("mkdir -p ~/.cache && echo '" .. name .. "' > '" .. SELECT_FILE .. "'")
+    hide_details()
+  end)
+end
+
+local function update_tunnels(env)
+  local list = {}
+  for name, ip, app in (env.ifaces or ""):gmatch("([^,:]+):([^,:]+):([^,]+)") do
+    list[#list + 1] = { name = name, ip = ip, app = app }
+  end
+  tunnel_header:set({ drawing = #list > 1 })
+  for i = 1, MAX_TUNNELS do
+    local t = list[i]
+    tunnel_names[i] = t and t.name or nil
+    if t then
+      local active = t.name == env.selected
+      tunnel_items[i]:set({
+        drawing = #list > 1,
+        icon = {
+          string = (active and "●  " or "○  ") .. t.app,
+          color = active and colors.green or colors.white,
+        },
+        label = { string = t.ip, color = active and colors.green or colors.grey },
+        background = { color = active and colors.bg2 or colors.transparent },
+      })
+    else
+      tunnel_items[i]:set({ drawing = false })
+    end
+  end
+end
+
 vpn:subscribe("vpn_update", function(env)
+  update_tunnels(env)
   if env.state == "disconnected" then
     vpn:set({
       icon = { color = colors.grey },
@@ -160,10 +225,6 @@ vpn:subscribe("vpn_update", function(env)
     ping_item:set({ label = { string = "timeout", color = colors.red } })
   end
 end)
-
-local function hide_details()
-  vpn_bracket:set({ popup = { drawing = false } })
-end
 
 local function toggle_details()
   local should_draw = vpn_bracket:query().popup.drawing == "off"
