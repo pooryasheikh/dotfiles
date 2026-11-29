@@ -10,6 +10,7 @@ local icons = {
     ram = "􀫦",
     vpn = "􀞙",
     clipboard = "􀉄",
+    brew = "􀐛",
 
     switch = {
       on = "􁏮",
@@ -55,6 +56,7 @@ local icons = {
     ram = "󰍛",   -- nf-md-memory
     vpn = "󰦝",   -- nf-md-shield_lock_outline
     clipboard = "Missing Icon",
+    brew = "󰏖",   -- nf-md-package_variant
 
     switch = {
       on = "󱨥",
