@@ -151,11 +151,11 @@ echo "  Brewfile: ${#FORMULAE[@]} formulae, ${#CASKS[@]} casks"
 FAILED=()
 installed_formulae="$(brew list --formula -1 2>/dev/null)"
 installed_casks="$(brew list --cask -1 2>/dev/null)"
-for f in "${FORMULAE[@]}"; do
+for f in ${FORMULAE[@]+"${FORMULAE[@]}"}; do
     printf '%s\n' "$installed_formulae" | grep -qx "${f##*/}" && continue
     brew install --formula "$f" >/dev/null 2>&1 || FAILED+=("brew $f")
 done
-for c in "${CASKS[@]}"; do
+for c in ${CASKS[@]+"${CASKS[@]}"}; do
     printf '%s\n' "$installed_casks" | grep -qx "${c##*/}" && continue
     brew install --cask "$c" >/dev/null 2>&1 || FAILED+=("cask $c")
 done

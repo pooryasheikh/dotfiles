@@ -73,3 +73,6 @@ chars = "\u0001\u0039"
 key = "Return"
 mods = "Shift"
 chars = "\u001B\r"
+
+[debug]
+log_level = "Error"
