@@ -53,7 +53,16 @@ while true; do
     # and any "gateway" that's just the interface's own address.
     gateway=$(netstat -rn -f inet 2>/dev/null | awk -v ifc="$iface" -v self="$local_ip" \
       '$NF == ifc && $3 ~ /G/ && $2 != self { print $2; exit }')
-    [ -z "$gateway" ] && gateway="$peer"
+    if [ -z "$gateway" ]; then
+      # No real next hop (e.g. GlobalProtect: routes point at our own
+      # address). Probe a DNS server the system uses whose route goes
+      # through this tunnel instead.
+      gateway=$(scutil --dns 2>/dev/null | awk '/nameserver\[[0-9]+\]/ && $3 ~ /^[0-9.]+$/ && !seen[$3]++ { print $3 }' | while read -r ns; do
+        [ "$(route -n get "$ns" 2>/dev/null | awk '/interface:/{print $2}')" = "$iface" ] || continue
+        ping -c 1 -W 1000 "$ns" >/dev/null 2>&1 && { echo "$ns"; break; }
+      done)
+      [ -z "$gateway" ] && gateway="$peer"
+    fi
     ping_ms=$(ping -c 1 -W 1000 "$gateway" 2>/dev/null | awk -F'/' '/round-trip/{printf "%d", $5}')
     if [ -n "$ping_ms" ]; then
       sketchybar --trigger "$EVENT_NAME" state=connected ping="${ping_ms}ms" gateway="$gateway" iface="$iface" local_ip="$local_ip" ifaces="$ifaces" selected="$iface"
