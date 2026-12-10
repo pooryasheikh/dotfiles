@@ -1,4 +1,9 @@
 {
   "cleanupPeriodDays": 36500,
-  "theme": "dark"
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium"
+    }
+  },
+  "theme": "dark-ansi"
 }

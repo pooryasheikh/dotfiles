@@ -133,9 +133,9 @@ if ! cmp -s "$COMMITTED_BREWFILE" "$BREWFILE"; then
     } >&2
 fi
 
-# "brew \"name\"" / "cask \"name\"" -> name
+# brew "name" / cask 'name' -> name (brew-file writes single quotes, bundle double)
 brewfile_entries() {
-    sed -n "s/^$1 \"\([^\"]*\)\".*/\1/p" "$COMMITTED_BREWFILE"
+    sed -nE "s/^[[:space:]]*$1[[:space:]]+[\"']([^\"']+)[\"'].*/\1/p" "$COMMITTED_BREWFILE"
 }
 
 FORMULAE=(); while IFS= read -r n; do [ -n "$n" ] && FORMULAE+=("$n"); done < <(brewfile_entries brew)
