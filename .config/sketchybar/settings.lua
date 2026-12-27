@@ -1,4 +1,5 @@
 return {
+	compact = false, -- set at runtime: true on narrow (notched) displays
 	paddings = 3,
 	group_paddings = 5,
 
