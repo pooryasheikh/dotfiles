@@ -1,5 +1,6 @@
 {
   "cleanupPeriodDays": 36500,
+  "model": "sonnet",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
